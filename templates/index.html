@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102a56">
+    <title>FocusPlan | GD Room Booking</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <p class="eyebrow">STUDENT WORKSPACE PLANNER</p>
+            <h1>Focus<span>Plan.</span></h1>
+            <p class="subtitle">Plan group work. Protect your attendance.</p>
+        </div>
+        <a class="report-link" href="/report">Generate text report</a>
+    </header>
+
+    <main class="container">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <section class="messages" aria-label="Notifications" role="status">
+                    {% for message in messages %}
+                        <p>{{ message }}</p>
+                    {% endfor %}
+                </section>
+            {% endif %}
+        {% endwith %}
+
+        <section class="welcome" aria-labelledby="welcome-title">
+            <div>
+                <p class="eyebrow">YOUR OVERVIEW</p>
+                <h2 id="welcome-title">Make every study hour count.</h2>
+                <p>Check attendance, avoid room conflicts and prioritise urgent group work.</p>
+            </div>
+            <div class="welcome-mark" aria-hidden="true">FP</div>
+        </section>
+
+        <section class="stats" aria-label="Workspace summary">
+            <div class="stat-card"><p>Attendance records</p><strong>{{ summary.attendance_count }}</strong></div>
+            <div class="stat-card"><p>Room bookings</p><strong>{{ summary.booking_count }}</strong></div>
+            <div class="stat-card"><p>Priority requests</p><strong>{{ summary.request_count }}</strong></div>
+        </section>
+
+        <section class="section-heading">
+            <div><p class="eyebrow">TOOLS</p><h2>Project workspace</h2></div>
+            <p>Enter information below to update your records.</p>
+        </section>
+
+        <section class="cards" aria-label="Project tools">
+            <article class="panel">
+                <h3>Attendance tracker</h3>
+                <p class="help">Calculate attendance percentage and safe skips at the 75% threshold.</p>
+                <form action="/attendance" method="post">
+                    <label>Student name<input name="student" autocomplete="name" required></label>
+                    <label>Subject<input name="subject" required></label>
+                    <div class="two">
+                        <label>Classes attended<input type="number" name="attended" min="0" required></label>
+                        <label>Total classes<input type="number" name="total" min="1" required></label>
+                    </div>
+                    <button type="submit">Calculate and save</button>
+                </form>
+            </article>
+
+            <article class="panel">
+                <h3>Room booking</h3>
+                <p class="help">A booking is rejected if the same room has an overlapping time slot.</p>
+                <form action="/booking" method="post">
+                    <label>Group name<input name="group" required></label>
+                    <label>Room name<input name="room" required></label>
+                    <label>Date<input type="date" name="date" required></label>
+                    <div class="two">
+                        <label>Start time<input type="time" name="start" required></label>
+                        <label>End time<input type="time" name="end" required></label>
+                    </div>
+                    <label>Purpose<input name="purpose" required></label>
+                    <button type="submit">Check and book room</button>
+                </form>
+            </article>
+
+            <article class="panel">
+                <h3>Priority request</h3>
+                <p class="help">Requests are ranked by deadline urgency, group size and attendance risk.</p>
+                <form action="/request" method="post">
+                    <label>Group name<input name="group" required></label>
+                    <label>Room requested<input name="room" required></label>
+                    <label>Booking date<input type="date" name="date" required></label>
+                    <div class="two">
+                        <label>Start time<input type="time" name="start" required></label>
+                        <label>End time<input type="time" name="end" required></label>
+                    </div>
+                    <label>Assignment deadline<input type="date" name="deadline" required></label>
+                    <div class="two">
+                        <label>Group members<input type="number" name="members" min="1" required></label>
+                        <label>Attendance risk (0 to 1)<input type="number" name="risk" min="0" max="1" step="0.1" required></label>
+                    </div>
+                    <label>Purpose<input name="purpose" required></label>
+                    <button type="submit">Add priority request</button>
+                </form>
+            </article>
+
+            <article class="panel">
+                <h3>Timetable clash checker</h3>
+                <p class="help">Compares a requested time with timetable entries saved in timetable.csv.</p>
+                <form action="/clash" method="post">
+                    <label>Student name<input name="student" required></label>
+                    <label>Date<input type="date" name="date" required></label>
+                    <div class="two">
+                        <label>Start time<input type="time" name="start" required></label>
+                        <label>End time<input type="time" name="end" required></label>
+                    </div>
+                    <button type="submit">Check timetable</button>
+                </form>
+                <p class="note">Add timetable entries directly to data/timetable.csv using the column headings provided.</p>
+            </article>
+        </section>
+
+        <section class="data-section">
+            <div class="section-heading"><div><p class="eyebrow">SAVED DATA</p><h2>Attendance records</h2></div></div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Student</th><th>Subject</th><th>Attended</th><th>Total</th><th>Percentage</th><th>Safe skips</th></tr></thead>
+                    <tbody>
+                    {% for item in attendance %}
+                    <tr>
+                        <td>{{ item.student }}</td><td>{{ item.subject }}</td>
+                        <td>{{ item.attended }}</td><td>{{ item.total }}</td>
+                        <td>{{ "%.2f"|format((item.attended|int / item.total|int) * 100) }}%</td>
+                        <td>{{ [((item.attended|int / 0.75) - item.total|int)|int, 0]|max }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="empty">No attendance records yet.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="data-section">
+            <div class="section-heading"><div><p class="eyebrow">ROOM SCHEDULE</p><h2>Confirmed bookings</h2></div></div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Booking details and actions</th></tr></thead>
+                    <tbody>
+                    {% for item in bookings %}
+                    <tr>
+                        <td>
+                            <form class="edit-booking-form" action="/edit_booking" method="post">
+                                <input type="hidden" name="old_group" value="{{ item.group }}">
+                                <input type="hidden" name="old_room" value="{{ item.room }}">
+                                <input type="hidden" name="old_date" value="{{ item.date }}">
+                                <input type="hidden" name="old_start" value="{{ item.start }}">
+                                <label>Group<input name="group" value="{{ item.group }}" required></label>
+                                <label>Room<input name="room" value="{{ item.room }}" required></label>
+                                <label>Date<input type="date" name="date" value="{{ item.date }}" required></label>
+                                <label>Start<input type="time" name="start" value="{{ item.start }}" required></label>
+                                <label>End<input type="time" name="end" value="{{ item.end }}" required></label>
+                                <label>Purpose<input name="purpose" value="{{ item.purpose }}" required></label>
+                                <button type="submit">Save changes</button>
+                            </form>
+                            <form class="cancel-booking-form" action="/cancel_booking" method="post">
+                                <input type="hidden" name="old_group" value="{{ item.group }}">
+                                <input type="hidden" name="old_room" value="{{ item.room }}">
+                                <input type="hidden" name="old_date" value="{{ item.date }}">
+                                <input type="hidden" name="old_start" value="{{ item.start }}">
+                                <button class="cancel-button" type="submit">Cancel booking</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td class="empty">No bookings yet.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="data-section">
+            <div class="section-heading"><div><p class="eyebrow">AUTOMATIC RANKING</p><h2>Priority requests</h2></div></div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Rank</th><th>Group</th><th>Room</th><th>Deadline</th><th>Members</th><th>Risk</th><th>Score</th></tr></thead>
+                    <tbody>
+                    {% for item in requests %}
+                    <tr><td>{{ loop.index }}</td><td>{{ item.group }}</td><td>{{ item.room }}</td><td>{{ item.deadline }}</td><td>{{ item.members }}</td><td>{{ item.attendance_risk }}</td><td>{{ "%.2f"|format(item.score) }}</td></tr>
+                    {% else %}
+                    <tr><td colspan="7" class="empty">No priority requests yet.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <footer>FocusPlan · Priority-based GD room booking with attendance tracking</footer>
+    </main>
+</body>
+</html>
