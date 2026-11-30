@@ -4,7 +4,8 @@
 
 FocusPlan is a small Flask web app that helps students book group discussion (GD) rooms fairly. It stops double bookings, ranks competing requests by real need instead of "first come, first served", warns when a slot clashes with a class, and shows how many classes a student can still miss while staying at 75% attendance.
 
-> Course project for **Computational Thinking and Programming (2026CSAE100)**, Bennett University, Lecture group G26
+> Course project for **Computational Thinking and Programming (2026CSAE100)**, Bennett University
+
 > Faculty: Dr. Hardeo Kumar Thakur
 
 ---
