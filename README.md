@@ -143,9 +143,9 @@ We tested the final code with 20 test cases, and all 20 passed. The full table i
 | Name | Roll No. | GitHub | Role |
 |------|----------|--------|------|
 | Avani Jha | S26CSEU0575 | avanijha-007 | Team Leader, Priority engine |
-| Anvesha Gupta|S26CSEU0582  | anveshaaa11 | Attendance module |
+| Anvesha Gupta| S26CSEU0582  | anveshaaa11 | Attendance module |
 | Ansh Jain | S26CSEU0578 | Anshjain111 | Room booking module |
-| Abhay Rajawat | S26CSEU0574 | rajawatabhay027-cyber  | CSV storage and validation |
+| Abhay Rajawat | S26CSEU0574 | rajawatabhay027-cyber | CSV storage and validation |
 | Dev Rastogi | S26CSEU0581 | devrastogi214-afk | Report, testing and documentation |
 
 
